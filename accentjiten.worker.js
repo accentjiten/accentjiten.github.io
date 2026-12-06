@@ -58,10 +58,10 @@ var AccentJiten = (() => {
 			importScripts("lzma.js");
 			
 			const fileInfo = {
-				url: "accentjiten-121.dat.lzma",
+				url: "accentjiten-122.dat.lzma",
 				keyName: "accentjiten.dat.lzma",
-				version: "121",
-				uncompressedSize: 22643249
+				version: "122",
+				uncompressedSize: 23364155
 			};
 			
 			const arrayBuffer = await (async function() {
