@@ -39,6 +39,7 @@ async function init() {
 	
 	let searchResults;
 	let searchResultsChild;
+	let searchResultsDesc;
 	
 	let searchID = 0;
 	let searchQuery;
@@ -116,13 +117,7 @@ async function init() {
 								const descElem = document.createElement("div");
 								descElem.setAttribute("class", "results-counter");
 								const descElemChild1 = document.createElement("span");
-								if (nTotalResults === 0) {
-									descElemChild1.textContent = "何も見つかりませんでした - \"";
-								} else if (nTotalResults > MAX_ENTRY_ELEMS) {
-									descElemChild1.textContent = MAX_ENTRY_ELEMS + "件を表示中 - \"";
-								} else {
-									descElemChild1.textContent = nTotalResults + "件 - \"";
-								}
+								descElemChild1.textContent = "検索中";
 								const descElemChild2 = document.createElement("b");
 								descElemChild2.textContent = searchQuery;
 								const descElemChild3 = document.createElement("span");
@@ -131,6 +126,7 @@ async function init() {
 								descElem.appendChild(descElemChild2);
 								descElem.appendChild(descElemChild3);
 								searchResultsChild.appendChild(descElem);
+								searchResultsDesc = descElemChild1;
 							}
 							
 							searchResults.appendChild(searchResultsChild);
@@ -154,6 +150,13 @@ async function init() {
 										break;
 									}
 								}
+							}
+							if (end && nEntryElems === 0) {
+								searchResultsDesc.textContent = "何も見つかりませんでした - \"";
+							} else if (end && nEntryElems >= MAX_ENTRY_ELEMS) {
+								searchResultsDesc.textContent = MAX_ENTRY_ELEMS + "件を表示中 - \"";
+							} else {
+								searchResultsDesc.textContent = nEntryElems + "件 - \"";
 							}
 						}
 					}
