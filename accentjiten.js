@@ -19,6 +19,8 @@ async function init() {
 	const titleElem = document.getElementsByTagName("h1")[0];
 	titleElem.innerHTML = "accentjiten [beta]<br><br>読み込み中...<br>Loading...";
 	
+	const filterPronunciationSources = getFilterPronunciationSourcesFunc();
+	
 	const worker = (() => {
 		let error = null;
 		try {
@@ -137,19 +139,20 @@ async function init() {
 						if (entries) {
 							for (const entry of entries) {
 								const entryElem = createEntryElem(entry);
-								
-								const conjugations = entry.conjugations;
-								if (conjugations) {
-									searchResultsConjugations.push(
-										{entryElem: entryElem, conjugations: conjugations});
-									processSearchResultConjugations(searchResultsConjugations.length - 1, true);
-								}
-								
-								searchResultsChild.appendChild(entryElem);
-								
-								nEntryElems += 1;
-								if (nEntryElems === MAX_ENTRY_ELEMS) {
-									break;
+								if (entryElem) {
+									const conjugations = entry.conjugations;
+									if (conjugations) {
+										searchResultsConjugations.push(
+											{entryElem: entryElem, conjugations: conjugations});
+										processSearchResultConjugations(searchResultsConjugations.length - 1, true);
+									}
+									
+									searchResultsChild.appendChild(entryElem);
+									
+									nEntryElems += 1;
+									if (nEntryElems === MAX_ENTRY_ELEMS) {
+										break;
+									}
 								}
 							}
 						}
@@ -185,10 +188,15 @@ async function init() {
 		mainTableTr.appendChild(midashigoTd);
 		
 		const pronunciationTable = document.createElement("table");
+		let nPronunciations = 0;
 		
 		for (let i = 0; i < pronunciations.length; i++) {
 			const pronunciation = pronunciations[i];
-			const sources = pronunciation.sources;
+			const sources = filterPronunciationSources(pronunciation.sources);
+			
+			if (sources.length == 0) {
+				continue;
+			}
 			
 			const subtable = document.createElement("table");
 			const subtableTr = document.createElement("tr");
@@ -220,13 +228,16 @@ async function init() {
 			tableTr.appendChild(subtableTr);
 			
 			pronunciationTable.appendChild(tableTr);
+			nPronunciations++;
 		}
 		mainTableTr.appendChild(pronunciationTable);
 		
 		mainTable.appendChild(mainTableTr);
 		entryElem.appendChild(mainTable);
 		
-		return entryElem;
+		if (nPronunciations > 0) {
+			return entryElem;
+		}
 	}
 	
 	function createAccentElem(accent, tokenizedKana) {
@@ -363,6 +374,19 @@ async function init() {
 			}
 		}
 		
+	}
+	
+	function getFilterPronunciationSourcesFunc() {
+		const params = new URLSearchParams(window.location.search);
+		if (params.get("wadoku") === "true") {
+			return (pronunciationSources) => {
+				return pronunciationSources;
+			}
+		} else {
+			return (pronunciationSources) => {
+				return pronunciationSources.filter(x => x !== "Wadoku");
+			}
+		}
 	}
 	
 }
